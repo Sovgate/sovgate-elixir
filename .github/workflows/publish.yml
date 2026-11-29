@@ -1,0 +1,27 @@
+# Publishes the package to hex.pm. It runs only when someone with write
+# access presses "Run workflow" on the Actions tab, and it uses the Hex key
+# stored as the repository secret HEX_API_KEY.
+name: Publish
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          otp-version: "27"
+          elixir-version: "1.18"
+      - run: mix local.hex --force
+      - run: mix compile
+      - run: mix hex.publish package --yes
+        env:
+          HEX_API_KEY: ${{ secrets.HEX_API_KEY }}
